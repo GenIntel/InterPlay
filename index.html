@@ -86,9 +86,145 @@
     </div>
   </section>
 
+  <section id="method" class="alt">
+    <div class="wrap">
+      <h2>Method</h2>
+      <p class="lead">
+        The VLM agent creates a scene plan and iterates over a set of reconstruction and simulation tools
+        to generate a control video of the scene. Our two-phase conditioning then feeds the
+        control signal to the video model but remaims flexible to generate additional elements.
+      </p>
+      <div>
+        <img class="diagram light" src="static/images/pipeline_light.png" alt="InterPlay pipeline: agentic orchestration, reconstruction, simulation and two-phase video conditioning">
+        <img class="diagram dark" src="static/images/pipeline_dark.png" alt="" aria-hidden="true">
+      </div>
+      <div class="grid three steps">
+        <div class="step">
+          <h3>Agentic orchestration</h3>
+          <p>A VLM agent reads the image and the prompt and writes a scene plan: which objects to simulate, including objects implied by the prompt but absent from the image, their materials, and the forces that trigger the event.</p>
+        </div>
+        <div class="step">
+          <h3>Reconstruction and simulation</h3>
+          <p>The planned objects are segmented, lifted to 3D and placed at metric scale, then rolled out in the simulator. The agent inspects the reconstruction and the simulated motion, and corrects its estimates in feedback loops.</p>
+        </div>
+        <div class="step">
+          <h3>Two-phase conditioning</h3>
+          <p>The control video of the simulated objects conditions only the first <i>k</i> denoising steps of MiniMax-H3. The remaining steps pin the input frame and its style, leaving the rest of the scene free to evolve.</p>
+        </div>
+      </div>
+
+      <h3 style="text-align:center; margin-top: 40px">Simulated objects in, complete scene out</h3>
+      <p class="prompt">&ldquo;A hand reaches in and grabs the blue book out to the right.&rdquo;</p>
+      <div class="grid two narrow" data-sync>
+        <figure class="panel">
+          <div class="panel-head"><span class="tag ">Simulation (control video)</span></div>
+          <video class="clip" muted playsinline preload="none" poster="static/posters/method/control.jpg" src="static/videos/method/control.mp4"></video>
+          <figcaption>Only the books and blocks are simulated.</figcaption>
+        </figure>
+        <figure class="panel">
+          <div class="panel-head"><span class="tag ours">InterPlay</span></div>
+          <video class="clip" muted playsinline preload="none" poster="static/posters/method/ours.jpg" src="static/videos/method/ours.mp4"></video>
+          <figcaption>The video model adds the hand that pulls the book.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulation">
+    <div class="wrap">
+      <h2>From simulation to video</h2>
+      <p class="lead">
+        The simulator only handles the objects it models reliably. The video model follows their simulated motion
+        and generates everything else: hands, people, animals, reflections and splashes. Drag the line to compare.
+      </p>
+      <div class="grid two pairs">
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/fluid_boat_hairdryer/interplay.jpg" src="static/videos/simulation/fluid_boat_hairdryer/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/fluid_boat_hairdryer/sim.jpg" src="static/videos/simulation/fluid_boat_hairdryer/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;A hand holding a hairdryer blows air at the paper boat.&rdquo;</span> The boat drifting across the water is simulated. The hairdryer and the hand are generated.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/hidden_domino_wall/interplay.jpg" src="static/videos/simulation/hidden_domino_wall/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/hidden_domino_wall/sim.jpg" src="static/videos/simulation/hidden_domino_wall/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;Dominoes hidden behind the box continue the line; a hand pushes the first one.&rdquo;</span> The whole domino line, including the part behind the box, is simulated. The hand is generated.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/wind/interplay.jpg" src="static/videos/simulation/wind/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/wind/sim.jpg" src="static/videos/simulation/wind/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;A person enters from the left and blows at the two balls.&rdquo;</span> The balls are simulated. The person blowing at them is generated.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/mirror_ball_collision/interplay.jpg" src="static/videos/simulation/mirror_ball_collision/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/mirror_ball_collision/sim.jpg" src="static/videos/simulation/mirror_ball_collision/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;A red ball rolls toward the blue ball.&rdquo;</span> The mirror is a plain board in the simulation. The video model renders the reflections.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/balance_cup_pyramid_hand/interplay.jpg" src="static/videos/simulation/balance_cup_pyramid_hand/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/balance_cup_pyramid_hand/sim.jpg" src="static/videos/simulation/balance_cup_pyramid_hand/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;A hand pulls out the bottom-right cup of the pyramid.&rdquo;</span> The cups toppling once the base cup is gone are simulated. The hand pulling it out is generated.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/sliding_mug_table_edge_cat/interplay.jpg" src="static/videos/simulation/sliding_mug_table_edge_cat/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/sliding_mug_table_edge_cat/sim.jpg" src="static/videos/simulation/sliding_mug_table_edge_cat/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;The cat pushes the mug off the edge of the table.&rdquo;</span> The mug sliding off and falling is simulated, with the table as a plain box. The cat and the table legs are generated.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/balance_plank_support_ball/interplay.jpg" src="static/videos/simulation/balance_plank_support_ball/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/balance_plank_support_ball/sim.jpg" src="static/videos/simulation/balance_plank_support_ball/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;A wooden ball rolls in and knocks over the post holding up the plank.&rdquo;</span> The ball, the post and the falling plank are all simulated. The video model turns them into wood and adds the lighting.</p>
+        </div>
+        <div class="pair">
+          <div class="slider" data-sync>
+            <video class="clip" muted playsinline preload="none" poster="static/posters/simulation/fluid_puddle_ball/interplay.jpg" src="static/videos/simulation/fluid_puddle_ball/interplay.mp4"></video>
+            <video class="clip slider-top" muted playsinline preload="none" poster="static/posters/simulation/fluid_puddle_ball/sim.jpg" src="static/videos/simulation/fluid_puddle_ball/sim.mp4"></video>
+            <span class="tag sim slider-label left">Simulation</span>
+            <span class="tag ours slider-label right">InterPlay</span>
+            <div class="slider-handle" role="slider" tabindex="0" aria-label="Divider between simulation and InterPlay" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+          </div>
+          <p class="pair-caption"><span class="pair-prompt">&ldquo;The red ball falls into the puddle.&rdquo;</span> Only the ball is simulated. The splash and the ripples in the puddle are generated.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="comparison" class="alt">
     <div class="wrap">
-      <h2>Qualitative Examples</h2>
+      <h2>Comparison to baselines</h2>
       <p class="lead">
         Video models alone can generate external elements, but often miss the physical 
         outcome of the event. Simulation-grounded baselines have to simulate the entire scene,
@@ -222,51 +358,7 @@
     </div>
   </section>
 
-  <section id="method">
-    <div class="wrap">
-      <h2>Method</h2>
-      <p class="lead">
-        The VLM agent creates a scene plan and iterates over a set of reconstruction and simulation tools
-        to generate a control video of the scene. Our two-phase conditioning then feeds the
-        control signal to the video model but remaims flexible to generate additional elements.
-      </p>
-      <div>
-        <img class="diagram light" src="static/images/pipeline_light.png" alt="InterPlay pipeline: agentic orchestration, reconstruction, simulation and two-phase video conditioning">
-        <img class="diagram dark" src="static/images/pipeline_dark.png" alt="" aria-hidden="true">
-      </div>
-      <div class="grid three steps">
-        <div class="step">
-          <h3>Agentic orchestration</h3>
-          <p>A VLM agent reads the image and the prompt and writes a scene plan: which objects to simulate, including objects implied by the prompt but absent from the image, their materials, and the forces that trigger the event.</p>
-        </div>
-        <div class="step">
-          <h3>Reconstruction and simulation</h3>
-          <p>The planned objects are segmented, lifted to 3D and placed at metric scale, then rolled out in the simulator. The agent inspects the reconstruction and the simulated motion, and corrects its estimates in feedback loops.</p>
-        </div>
-        <div class="step">
-          <h3>Two-phase conditioning</h3>
-          <p>The control video of the simulated objects conditions only the first <i>k</i> denoising steps of MiniMax-H3. The remaining steps pin the input frame and its style, leaving the rest of the scene free to evolve.</p>
-        </div>
-      </div>
-
-      <h3 style="text-align:center; margin-top: 40px">Simulated objects in, complete scene out</h3>
-      <p class="prompt">&ldquo;A hand reaches in and grabs the blue book out to the right.&rdquo;</p>
-      <div class="grid two narrow" data-sync>
-        <figure class="panel">
-          <div class="panel-head"><span class="tag ">Simulation (control video)</span></div>
-          <video class="clip" muted playsinline preload="none" poster="static/posters/method/control.jpg" src="static/videos/method/control.mp4"></video>
-          <figcaption>Only the books and blocks are simulated.</figcaption>
-        </figure>
-        <figure class="panel">
-          <div class="panel-head"><span class="tag ours">InterPlay</span></div>
-          <video class="clip" muted playsinline preload="none" poster="static/posters/method/ours.jpg" src="static/videos/method/ours.mp4"></video>
-          <figcaption>The video model adds the hand that pulls the book.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="interbench" class="alt">
+  <section id="interbench">
     <div class="wrap">
       <h2>InterBench</h2>
       <p class="lead">
@@ -285,7 +377,7 @@
     </div>
   </section>
 
-  <section id="bibtex">
+  <section id="bibtex" class="alt">
     <div class="wrap narrow">
       <h2>BibTeX</h2>
       <!-- TODO: update once the arXiv identifier is known -->

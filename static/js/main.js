@@ -86,6 +86,49 @@
   }
 })();
 
+// Before/after sliders: drag (or use the arrow keys on the divider) to move the line
+// between the simulation on the left and the InterPlay video on the right.
+(function () {
+  document.querySelectorAll('.slider').forEach((slider) => {
+    const handle = slider.querySelector('.slider-handle');
+    const left = slider.querySelector('.slider-label.left');
+    const right = slider.querySelector('.slider-label.right');
+    const set = (pct) => {
+      pct = Math.max(0, Math.min(100, pct));
+      slider.style.setProperty('--pos', pct + '%');
+      handle.setAttribute('aria-valuenow', Math.round(pct));
+      // hide a label once its side is too narrow to show it
+      left.classList.toggle('hidden', pct < 22);
+      right.classList.toggle('hidden', pct > 78);
+    };
+    const fromEvent = (e) => {
+      const r = slider.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    };
+    let dragging = false;
+    slider.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      slider.setPointerCapture(e.pointerId);
+      fromEvent(e);
+    });
+    slider.addEventListener('pointermove', (e) => { if (dragging) fromEvent(e); });
+    const stop = () => { dragging = false; };
+    slider.addEventListener('pointerup', stop);
+    slider.addEventListener('pointercancel', stop);
+    handle.addEventListener('keydown', (e) => {
+      const now = Number(handle.getAttribute('aria-valuenow'));
+      const step = e.shiftKey ? 10 : 2;
+      if (e.key === 'ArrowLeft') set(now - step);
+      else if (e.key === 'ArrowRight') set(now + step);
+      else if (e.key === 'Home') set(0);
+      else if (e.key === 'End') set(100);
+      else return;
+      e.preventDefault();
+    });
+    set(50);
+  });
+})();
+
 // Clips play only while they are on screen. Clips inside one [data-sync]
 // container restart together, so side-by-side comparisons stay aligned.
 (function () {
