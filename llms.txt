@@ -1,0 +1,146 @@
+# InterPlay: Bridging Physical Simulation and Flexible Video Generation
+
+> InterPlay is a training-free framework for physics-grounded image-to-video generation. A vision-language model (VLM) agent decides which objects in a scene a physics simulator should handle; the simulator rolls them out, and a frozen video model follows their trajectories while generating everything the simulator cannot model, such as hands, people, animals, reflections, splashes and lighting. Input: one image and a text prompt. No training.
+
+- Authors: León Begiristain, Adam Kortylewski (University of Freiburg, Germany)
+- Paper (arXiv): https://arxiv.org/abs/2612.05419
+- PDF: https://arxiv.org/pdf/2612.05419
+- Project page: https://genintel.github.io/InterPlay/
+- Code: coming soon
+- Overview video: https://genintel.github.io/InterPlay/static/videos/interplay_overview.mp4
+- Topics: physics-grounded video generation, simulation-grounded video generation, image-to-video (I2V), video diffusion, VLM agents, physical plausibility, world models
+
+## Problem
+
+Image-to-video models produce visually convincing videos whose physical interactions often violate basic physics. Simulation-grounded pipelines fix the physics but are rigid: they are tailored to specific scenarios, often need privileged inputs such as forces or material parameters, use the video model only as a renderer of the full simulated scene, and can only depict phenomena the simulator models. The two fail in complementary ways.
+
+## Method
+
+1. **Agentic orchestration.** A VLM agent reads the image and the prompt and writes a scene plan: which objects to simulate (including objects implied by the prompt but absent from the image), their materials, and the forces that trigger the event.
+2. **Reconstruction and simulation.** The planned objects are segmented, lifted to 3D, placed at metric scale and rolled out in the simulator. The agent inspects the reconstruction and the simulated motion and corrects its estimates in feedback loops. The output is a control video of the simulated objects.
+3. **Two-phase conditioning.** The control video conditions only the first k denoising steps of the frozen video model (MiniMax-H3). The remaining steps pin the input frame and its style, leaving the rest of the scene free to evolve.
+
+The simulator controls what it models reliably; the video model completes the dynamics.
+
+## Results
+
+Evaluated on the full Morpheus benchmark and on InterBench. InterPlay consistently improves over its base video model MiniMax-H3 (Morpheus: 0.750 -> 0.811; InterBench: 3.41 -> 3.81 on a 1-5 scale) and achieves state-of-the-art performance compared to recent video generation models (Cosmos3-Super, Wan2.2-VACE, MiniMax-H3) and simulation-grounded pipelines (PhysAgent, RealWonder, PhysOmni, VDAWorld). Full tables are in the paper.
+
+## Example results
+
+- "A hand slides the blue middle block out sideways." The blocks are simulated, the hand is generated. The plain video model lets the blocks float; a simulation-grounded baseline drops the hand and the tower collapses by itself.
+- "A hand holding a hairdryer blows air at the paper boat." The boat drifting on the water is simulated; the hairdryer and hand are generated.
+- "Dominoes hidden behind the box continue the line; a hand pushes the first one." The whole line, including the hidden part, is simulated; the hand is generated.
+- "A red ball rolls toward the blue ball." The mirror is a plain board in simulation; the video model renders the reflections.
+- "The cat pushes the mug off the edge of the table." The mug is simulated; the cat and table legs are generated.
+- "The red ball falls into the puddle." Only the ball is simulated; the splash and ripples are generated.
+
+## InterBench
+
+A new benchmark of 55 image and prompt pairs (45 input images) in which a physical event involves elements that are impossible or costly to simulate. Each prompt describes only how the event is triggered, so the outcome must be predicted. Categories: balance (13), chain (5), falling (2), fluid (6), hidden (3), impact (1), light (4), mirror (2), particles (5), rolling (9), sliding (3), wind (2).
+
+### balance
+
+- `balance_block_tower_ball`: A natural wooden ball rolls in from the left edge of the frame toward the bottom red block.
+- `balance_block_tower_hand`: A human hand reaches in from the right edge of the frame, grips the blue middle block and slides it out sideways.
+- `balance_block_tower_toycar`: A small red toy car rolls in from the left edge of the frame toward the bottom red block.
+- `balance_book_bridge_hand`: A human hand reaches in from the right edge of the frame, grips the end of the dark blue bridge book and yanks it out to the right.
+- `balance_cardhouse_ball`: A red rubber ball rolls in from the left edge of the frame toward the base of the card house.
+- `balance_cardhouse_hand`: A human hand reaches in from the right edge of the frame and pulls out the outer card of the bottom-right A-frame.
+- `balance_cup_pyramid_ball`: A yellow tennis ball flies in from the left edge of the frame toward the bottom row of cups.
+- `balance_cup_pyramid_hairdryer`: A human hand holding a hairdryer reaches in from the left edge of the frame and blows air at the top cup of the pyramid.
+- `balance_cup_pyramid_hand`: A human hand reaches in from the right edge of the frame and pulls the rightmost cup of the bottom row out sideways.
+- `balance_plank_support_ball`: A heavy wooden ball rolls in from the right edge of the frame toward the cylinder.
+- `balance_plank_support_hand`: A human hand reaches in from the right edge of the frame, grips the upright cylinder and pulls it out to the right.
+- `balance_ruler_ball`: The red ball falls onto the raised right end of the ruler.
+- `balance_t_shape_ball`: A human finger reaches in from the left edge of the frame and pushes the red ball toward the right end of the crossbar.
+
+### chain
+
+- `chain_book_domino`: A human hand reaches in from the left edge of the frame and tips the first book.
+- `chain_catapult_spoon`: The steel ball falls onto the raised handle of the wooden spoon.
+- `chain_domino_cat`: The cat stretches out its front paw and pushes the first domino over to the right.
+- `chain_domino_curve`: A human hand reaches in from the lower left edge of the frame and pushes the first domino at the front.
+- `chain_domino_scaled`: A human finger enters from the left edge of the frame and tips the smallest block.
+
+### falling
+
+- `falling_cup_ball_flip`: A human hand reaches in from the right edge of the frame, grips the cup and tilts it to the left onto its side.
+- `falling_mixed_shapes`: The red ball, the wooden cube and the teddy bear are released and fall.
+
+### fluid
+
+- `fluid_boat_hairdryer`: A human hand holding a hairdryer reaches in from the left edge of the frame and blows air at the paper boat.
+- `fluid_boat_hand`: A human hand reaches in from the left edge of the frame and gives the paper boat a gentle push with one finger.
+- `fluid_glass_tilt_hand`: A human hand reaches in from the right edge of the frame, grips the glass and slowly tilts it to the left.
+- `fluid_puddle_ball`: The red ball falls into the puddle.
+- `fluid_ramp_puddle_ball`: The red ball is released at the top of the ramp and rolls down.
+- `fluid_water_balloon_drop`: The water balloon falls onto the concrete.
+
+### hidden
+
+- `hidden_box_ball_roll`: The blue ball rolls to the right and passes behind the cardboard box.
+- `hidden_cup_ball_hand`: A yellow ball is hidden under the red cup. A human hand reaches in from the right edge of the frame and lifts the cup straight up.
+- `hidden_domino_wall`: More dominoes stand hidden behind the cardboard box, continuing the line between the two visible groups. A human hand reaches in from the left edge of the frame and pushes the first domino.
+
+### impact
+
+- `impact_table_fist`: A human fist comes down from the top edge of the frame and hits the empty left part of the table hard.
+
+### light
+
+- `light_candle_ball`: A heavy wooden ball rolls in from the left edge of the frame toward the base of the candle.
+- `light_shadow_tower_ball`: A wooden ball rolls in from the left edge of the frame toward the bottom of the tower.
+- `light_shadow_tower_hand`: A human hand reaches in from the right edge of the frame and pushes the top of the tower to the left with one finger.
+- `light_switch_ball`: The red ball starts rolling down the ramp while a human hand reaches in from the right edge of the frame, switches the light off for one second and switches it back on.
+
+### mirror
+
+- `mirror_ball_collision`: A red ball rolls in from the left edge of the frame toward the blue ball.
+- `mirror_ball_hand`: A human hand reaches in from the left edge of the frame and flicks the blue ball with one finger.
+
+### particles
+
+- `particles_book_dust`: The book falls flat onto the layer of flour.
+- `particles_flour_toycar`: The red toy car starts rolling down the ramp.
+- `particles_rice_cup`: A wooden ball rolls in from the left edge of the frame toward the cup.
+- `particles_sand_ball`: The steel ball falls into the sand.
+- `particles_sand_mixed_shapes`: The red ball, the wooden cube and the teddy bear are released and fall into the sand.
+
+### rolling
+
+- `rolling_ball_table_edge`: A blue rubber ball rolls in from the left edge of the frame and hits the red ball, pushing it to the right toward the table's edge.
+- `rolling_ball_table_edge_hand`: A human hand reaches in from the left edge of the frame, just above the tabletop, and pushes the red ball to the right with one finger, toward the table's edge.
+- `rolling_billiard_break_cue`: A cue stick enters from the bottom edge of the frame and strikes the cue ball forward, away from the camera, toward the racked balls.
+- `rolling_flower_vase_ball`: The vase holds no water. A heavy wooden ball rolls in from the left edge of the frame toward the base of the vase.
+- `rolling_grass_ramp_ball`: The red ball is released at the top of the ramp and rolls down into the grass.
+- `rolling_marble_ramp_row`: The blue marble is released at the top of the slope and rolls down.
+- `rolling_plant_ball`: A red rubber ball rolls in from the left edge of the frame toward the pot.
+- `rolling_ramp_tower_hand`: A human hand holding a natural wooden ball reaches in from the left edge of the frame, sets the ball down at the top of the ramp and lets go.
+- `rolling_toycar_ball`: The red toy car starts rolling down the ramp.
+
+### sliding
+
+- `sliding_mug_table_edge_cat`: The cat taps the mug with its front paw, pushing it toward the table's edge.
+- `sliding_mug_tray`: A human hand reaches in from the left edge of the frame, grips the left end of the tray and slowly lifts it.
+- `sliding_tablecloth_hand`: A human hand reaches in from the right edge of the frame, grips the right end of the cloth and yanks it out to the right in one fast, level pull.
+
+### wind
+
+- `wind_blow_balls_face`: A person's face enters in profile from the left edge of the frame, at table height, and blows a steady breath at the two balls.
+- `wind_fan_balls`: The fan switches on and its blades start spinning.
+
+## Citation
+
+```bibtex
+@article{begiristain2026interplay,
+  title         = {InterPlay: Bridging Physical Simulation and Flexible Video Generation},
+  author        = {Begiristain, Le{\'o}n and Kortylewski, Adam},
+  journal       = {arXiv preprint arXiv:2612.05419},
+  year          = {2026},
+  eprint        = {2612.05419},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.05419}
+}
+```

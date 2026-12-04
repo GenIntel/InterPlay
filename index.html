@@ -5,10 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>InterPlay: Bridging Physical Simulation and Flexible Video Generation</title>
   <meta name="description" content="InterPlay is a training-free framework in which a physics simulator and a frozen video model share the dynamics of a scene, from only an image and a text prompt.">
+  <meta name="keywords" content="InterPlay, physics-grounded video generation, simulation-grounded video generation, image-to-video, I2V, physical simulation, physics simulator, video diffusion, training-free, VLM agent, vision-language model, agentic video generation, two-phase conditioning, physical plausibility, InterBench, Morpheus benchmark, world models, computer vision">
+  <meta name="author" content="León Begiristain, Adam Kortylewski">
+  <link rel="canonical" href="https://genintel.github.io/InterPlay/">
+
+  <!-- Social cards (absolute URLs: crawlers do not resolve relative ones) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="InterPlay">
+  <meta property="og:url" content="https://genintel.github.io/InterPlay/">
   <meta property="og:title" content="InterPlay: Bridging Physical Simulation and Flexible Video Generation">
   <meta property="og:description" content="A training-free framework in which a physics simulator and a frozen video model share the dynamics of a scene.">
-  <meta property="og:image" content="static/posters/overview.jpg">
-  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://genintel.github.io/InterPlay/static/posters/overview.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="InterPlay: a physics simulator and a video model share the dynamics of a scene">
+  <meta property="og:video" content="https://genintel.github.io/InterPlay/static/videos/interplay_overview.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="InterPlay: Bridging Physical Simulation and Flexible Video Generation">
+  <meta name="twitter:description" content="A training-free framework in which a physics simulator and a frozen video model share the dynamics of a scene.">
+  <meta name="twitter:image" content="https://genintel.github.io/InterPlay/static/posters/overview.jpg">
+
+  <!-- Google Scholar / Zotero / Mendeley -->
+  <meta name="citation_title" content="InterPlay: Bridging Physical Simulation and Flexible Video Generation">
+  <meta name="citation_author" content="Begiristain, León">
+  <meta name="citation_author_institution" content="University of Freiburg">
+  <meta name="citation_author" content="Kortylewski, Adam">
+  <meta name="citation_author_institution" content="University of Freiburg">
+  <meta name="citation_publication_date" content="2026/12">
+  <meta name="citation_arxiv_id" content="2612.05419">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.05419">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.05419">
+
+  <!-- Plain-text summary for LLM agents and crawlers that do not run JavaScript -->
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="InterPlay summary for agents">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://genintel.github.io/InterPlay/#paper",
+        "headline": "InterPlay: Bridging Physical Simulation and Flexible Video Generation",
+        "name": "InterPlay",
+        "alternateName": "InterPlay: Bridging Physical Simulation and Flexible Video Generation",
+        "abstract": "InterPlay is a training-free framework that bridges the gap between physical accuracy and generative flexibility by letting an agent balance the dynamics between a simulator and a video model. The simulator controls objects it models reliably, while the frozen video model fills in everything else, from human motion to complex phenomena and optical effects. A vision-language model (VLM) agent decides which parts of the scene to simulate and supervises reconstruction and dynamics with iterative refinements. A two-phase conditioning anchors the video model to the simulated trajectories while the rest of the scene remains free to evolve.",
+        "keywords": ["physics-grounded video generation", "simulation-grounded video generation", "image-to-video", "physical simulation", "video diffusion", "training-free", "VLM agent", "two-phase conditioning", "physical plausibility", "InterBench", "Morpheus benchmark"],
+        "author": [
+          {"@type": "Person", "name": "León Begiristain", "affiliation": {"@type": "Organization", "name": "University of Freiburg"}},
+          {"@type": "Person", "name": "Adam Kortylewski", "affiliation": {"@type": "Organization", "name": "University of Freiburg"}}
+        ],
+        "datePublished": "2026-12",
+        "inLanguage": "en",
+        "image": "https://genintel.github.io/InterPlay/static/posters/overview.jpg",
+        "url": "https://genintel.github.io/InterPlay/",
+        "sameAs": ["https://arxiv.org/abs/2612.05419"],
+        "identifier": {"@type": "PropertyValue", "propertyID": "arXiv", "value": "2612.05419"},
+        "video": {"@id": "https://genintel.github.io/InterPlay/#video"}
+      },
+      {
+        "@type": "VideoObject",
+        "@id": "https://genintel.github.io/InterPlay/#video",
+        "name": "InterPlay: Bridging Physical Simulation and Flexible Video Generation (overview)",
+        "description": "Overview of InterPlay: a VLM agent simulates the objects a physics engine models reliably, and a frozen video model generates everything else, such as hands, people, animals, reflections and splashes.",
+        "thumbnailUrl": "https://genintel.github.io/InterPlay/static/posters/overview.jpg",
+        "contentUrl": "https://genintel.github.io/InterPlay/static/videos/interplay_overview.mp4",
+        "uploadDate": "2026-12-04",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Dataset",
+        "@id": "https://genintel.github.io/InterPlay/#interbench",
+        "name": "InterBench",
+        "description": "A benchmark of 55 image and prompt pairs for image-to-video generation in which a physical event involves elements that are impossible or costly to simulate (hands, people, animals, fluids, particles, light, reflections, wind). Each prompt describes only how the event is triggered, so the physical outcome must be predicted.",
+        "keywords": ["benchmark", "image-to-video", "physical commonsense", "physics", "video generation evaluation"],
+        "creator": [
+          {"@type": "Person", "name": "León Begiristain"},
+          {"@type": "Person", "name": "Adam Kortylewski"}
+        ],
+        "url": "https://genintel.github.io/InterPlay/#interbench",
+        "isPartOf": {"@id": "https://genintel.github.io/InterPlay/#paper"}
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
@@ -92,7 +173,7 @@
       <p class="lead">
         The VLM agent creates a scene plan and iterates over a set of reconstruction and simulation tools
         to generate a control video of the scene. Our two-phase conditioning then feeds the
-        control signal to the video model but remaims flexible to generate additional elements.
+        control signal to the video model but remains flexible to generate additional elements.
       </p>
       <div>
         <img class="diagram light" src="static/images/pipeline_light.png" alt="InterPlay pipeline: agentic orchestration, reconstruction, simulation and two-phase video conditioning">
